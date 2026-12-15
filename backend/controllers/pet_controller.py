@@ -278,7 +278,7 @@ def update_animal_details(animal_id, allowed_center_id=None, **updates):
         if animal.is_adopted:
             return {'error': 'Cannot edit details of an adopted animal'}, 403
 
-        editable_fields = {'name', 'breed', 'age', 'gender', 'description', 'is_adopted'}
+        editable_fields = {'name', 'species', 'breed', 'age', 'gender', 'description', 'is_adopted'}
         changed = False
         for field, value in updates.items():
             if field in editable_fields and value is not None:

@@ -30,7 +30,8 @@ if MONGO_URI and MONGO_DB:
         # select database
         mongo_db = mongo_client[MONGO_DB]
 
-        print(f"[OK] MongoDB connected: {MONGO_URI} | DB: {MONGO_DB}")
+        # never print the full URI: on Azure it contains the database password
+        print(f"[OK] MongoDB connected | DB: {MONGO_DB}")
     except Exception as e:
         print(f"[FAIL] MongoDB connection failed: {e}")
         mongo_client = None
@@ -49,7 +50,16 @@ if MYSQL_USER and MYSQL_PASSWORD and MYSQL_DATABASE:
     try:
         encoded_password = quote_plus(MYSQL_PASSWORD)
         connection_string = f"mysql+pymysql://{MYSQL_USER}:{encoded_password}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}"
-        engine = create_engine(connection_string, pool_pre_ping=True)
+        # Azure Database for MySQL requires an encrypted (TLS) connection.
+        # Turned on automatically for *.mysql.database.azure.com, or with MYSQL_SSL=true.
+        connect_args = {}
+        use_ssl = (os.getenv('MYSQL_SSL', '').lower() in ('1', 'true', 'yes')
+                   or MYSQL_HOST.endswith('.mysql.database.azure.com'))
+        if use_ssl:
+            import certifi
+            connect_args['ssl'] = {'ca': certifi.where()}
+        engine = create_engine(connection_string, pool_pre_ping=True, pool_recycle=280,
+                               connect_args=connect_args)
         # quick test
         with engine.connect() as conn:
             conn.execute(text('SELECT 1'))

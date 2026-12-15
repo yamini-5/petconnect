@@ -20,6 +20,7 @@ from config.py_db import mongo_client, mongo_db, engine
 from backend.routes.auth_routes import auth_bp
 from backend.routes.pet_routes import pet_bp
 from backend.routes.adoption_routes import adopt_bp
+from backend.routes.care_routes import care_bp
 
 # Import Firebase config to initialize admin SDK
 import config.firebase_config
@@ -57,6 +58,7 @@ if MONGO_URI:
 app.register_blueprint(auth_bp)
 app.register_blueprint(pet_bp)
 app.register_blueprint(adopt_bp)
+app.register_blueprint(care_bp)
 
 # Serve minimal frontend pages and assets for local testing
 FRONTEND_ROOT = project_root.joinpath('frontend')

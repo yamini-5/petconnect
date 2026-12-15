@@ -139,7 +139,7 @@ class Adopter(Base):
     phone_number = Column(String(15))
     lifestyle = Column(Enum(LifestyleEnum))  # active, moderate, quiet
     home_environment = Column(Enum(HomeEnvironmentEnum))  # apartment, house, farm
-    family_composition = Column(Enum(FamilyCompositionEnum))  # alone, with family, with children, with other pets
+    family_composition = Column(Enum(FamilyCompositionEnum, values_callable=lambda e: [m.value for m in e]))  # alone, with family, with children, with other pets
     pet_experience = Column(Enum(PetExperienceEnum), default=PetExperienceEnum.beginner)  # beginner, intermediate, expert
     preferred_pet_age_min = Column(Integer)
     preferred_pet_age_max = Column(Integer)

@@ -1,0 +1,55 @@
+/* Care planner & wellbeing monitoring */
+.modal-content.wide { max-width: 860px; width: 95%; max-height: 90vh; overflow-y: auto; }
+.care-section { margin: 18px 0; }
+.care-section h4 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.care-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.care-chip { background: #f4f1ec; border-radius: 999px; padding: 4px 10px; font-size: 0.85rem; text-transform: capitalize; }
+.care-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.care-table th, .care-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+.care-table th { background: #faf7f2; font-weight: 600; }
+.care-table td.num, .care-table th.num { text-align: right; white-space: nowrap; }
+.care-table tr.total td { font-weight: 700; border-top: 2px solid #ddd; }
+.care-list { margin: 6px 0; padding-left: 20px; }
+.care-list li { margin: 3px 0; }
+.care-note { font-size: 0.82rem; color: #777; margin-top: 10px; }
+.care-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.care-day { background: #faf7f2; border-radius: 8px; padding: 8px; font-size: 0.8rem; }
+.care-day strong { display: block; margin-bottom: 4px; }
+.care-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.care-toolbar select { padding: 6px 10px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+.type-feeding { color: #b45309; } .type-exercise { color: #047857; } .type-grooming { color: #7c3aed; } .type-health { color: #0369a1; } .type-tip { color: #555; font-style: italic; }
+
+.wb-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; text-transform: capitalize; }
+.wb-thriving { background: #dcfce7; color: #166534; }
+.wb-good { background: #e0f2fe; color: #075985; }
+.wb-needs-attention { background: #fef3c7; color: #92400e; }
+.wb-at-risk { background: #fee2e2; color: #991b1b; }
+.wb-none { background: #f1f1f1; color: #666; }
+.wb-trend { font-size: 0.85rem; margin-left: 6px; }
+.wb-alerts { list-style: none; padding: 0; margin: 8px 0; }
+.wb-alerts li { background: #fff4f4; border-left: 3px solid #dc2626; padding: 5px 8px; margin: 4px 0; font-size: 0.85rem; border-radius: 4px; }
+.wb-good-news li { background: #f0fdf4; border-left-color: #16a34a; }
+.wb-due { color: #b45309; font-weight: 600; }
+.wb-missed { color: #b91c1c; font-weight: 600; }
+.wb-milestones { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.wb-ms { font-size: 0.78rem; padding: 3px 8px; border-radius: 6px; background: #f1f1f1; }
+.wb-ms.done { background: #dcfce7; } .wb-ms.due { background: #fef3c7; } .wb-ms.missed { background: #fee2e2; }
+.wb-chart { width: 100%; height: auto; background: #fcfbf8; border-radius: 10px; }
+.wb-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.wb-tile { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 12px; }
+.wb-tile .n { font-size: 1.6rem; font-weight: 700; }
+.rating-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+.rating-row .rating-opts { display: flex; gap: 4px; }
+.rating-row .rating-opts label { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; cursor: pointer; }
+.check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 0.88rem; margin: 6px 0; }
+.check-grid label { display: flex; gap: 6px; align-items: center; font-weight: normal; }
+.card-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+@media (max-width: 640px) { .care-week { grid-template-columns: repeat(2, 1fr); } .check-grid { grid-template-columns: 1fr; } }
+@media print {
+  body * { visibility: hidden; }
+  #carePlanModal, #carePlanModal * { visibility: visible; }
+  #carePlanModal { position: absolute; inset: 0; background: #fff; }
+  #carePlanModal .modal-content { max-height: none; overflow: visible; box-shadow: none; }
+  .no-print { display: none !important; }
+}

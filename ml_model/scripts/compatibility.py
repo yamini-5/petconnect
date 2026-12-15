@@ -11,7 +11,10 @@ import numpy as np
 import joblib
 
 # Load the pre-trained model
-full_pipeline = joblib.load('ml_model/model/compatibility_model.pkl')
+import os
+# Absolute path, so the model loads no matter which folder the server starts in (needed on Azure)
+_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model', 'compatibility_model.pkl')
+full_pipeline = joblib.load(_MODEL_PATH)
 
 """
     Predict compatibility score using the provided input data.

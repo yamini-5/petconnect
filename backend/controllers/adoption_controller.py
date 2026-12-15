@@ -56,39 +56,15 @@ def create_adoption_request(adopter_user_id, center_id, animal_mongo_id, db_sess
         if existing_request:
             return {'error': 'You have already submitted a request for this animal'}, 409
 
-        # Calculate compatibility score
-        from ml_model.scripts.compatibility import predict_compatibility
+        # Calculate compatibility score (species-aware hybrid: rules + ML model)
+        from ml_model.scripts.recommender import build_adopter_data, score_pet
         from database.mongodb.models.animal import Animal
 
-        # Fetch pet data from MongoDB
         animal = Animal.objects(id=str(animal_mongo_id)).first()
         if not animal:
             return {'error': 'Animal not found'}, 404
 
-        # Get latest vet record
-        latest_vet = max(animal.vet_records, key=lambda v: v.last_updated) if animal.vet_records else None
-
-        adopter_data = {
-            'lifestyle': adopter.lifestyle.value if adopter.lifestyle else None,
-            'home_environment': adopter.home_environment.value if adopter.home_environment else None,
-            'family_composition': adopter.family_composition.value if adopter.family_composition else None,
-            'pet_experience': adopter.pet_experience.value if adopter.pet_experience else None,
-            'preferred_pet_age_min': adopter.preferred_pet_age_min,
-            'preferred_pet_age_max': adopter.preferred_pet_age_max
-        }
-
-        pet_data = {
-            'species': animal.species,
-            'breed': animal.breed or '',
-            'age': animal.age,
-            'activity_level': latest_vet.stats.get('activity_level', 0) if latest_vet else 0,
-            'temperament_score': latest_vet.temperament_score if latest_vet else 0.5
-        }
-        input_data = {**adopter_data, **pet_data}
-
-        # Predict compatibility
-        result = predict_compatibility(input_data)
-        compatibility_score = result['compatibility_score']
+        compatibility_score = score_pet(build_adopter_data(adopter), animal)['score']
 
         req = AdoptionRequest(
             adopter_id=adopter.adopter_id,

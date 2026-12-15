@@ -1,0 +1,32 @@
+# Render Blueprint for PetConnect (free web service).
+# Secrets marked "sync: false" are typed into the Render dashboard, never stored in Git.
+services:
+  - type: web
+    name: petconnect
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # 1 worker keeps memory inside the free plan's 512 MB
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 120 backend.app:app
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: pet_adoption
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "4000"
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        value: dbms_db
+      - key: MYSQL_SSL
+        value: "true"

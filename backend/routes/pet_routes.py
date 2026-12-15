@@ -92,13 +92,13 @@ def create_pet():
     required = ['name', 'species', 'center_id']
     if not all(k in data for k in required):
         return jsonify(error='Missing required fields: name, species, center_id'), 400
-    # Restrict species to dogs only for this project
-    if data.get('species') and data.get('species').lower() != 'dog':
-        return jsonify(error='Only species "dog" is supported in this demo'), 400
-    
+    species = str(data.get('species') or '').strip().lower()
+    if not species:
+        return jsonify(error='Species is required'), 400
+
     result, status_code = create_animal(
         name=data['name'],
-        species=data['species'],
+        species=species,
         center_id=data['center_id'],
         breed=data.get('breed'),
         age=data.get('age'),
@@ -150,7 +150,7 @@ def list_pets():
     # Parse query parameters
     center_id = request.args.get('center_id', type=int)
     is_adopted = request.args.get('is_adopted', type=lambda x: x.lower() == 'true')
-    species = request.args.get('species', type=str) or 'dog'
+    species = (request.args.get('species', type=str) or '').strip().lower() or None
     limit = request.args.get('limit', default=50, type=int)
     skip = request.args.get('skip', default=0, type=int)
     
@@ -162,6 +162,63 @@ def list_pets():
         skip=skip
     )
     return jsonify(result), status_code
+
+
+@pet_bp.route('/species', methods=['GET'])
+def list_species():
+    """GET /api/pets/species - species the recommender knows about (for dropdowns)."""
+    from ml_model.scripts.recommender import SPECIES_PROFILES
+    return jsonify(species=[{'name': k, 'emoji': v['emoji']} for k, v in SPECIES_PROFILES.items()]), 200
+
+
+@pet_bp.route('/recommendations', methods=['GET'])
+@jwt_required()
+@role_required('adopter')
+def recommend_pets():
+    """
+    GET /api/pets/recommendations[?species=cat]
+    All available pets (every species), ranked by how well they match the
+    logged-in adopter's lifestyle, home, family, experience and age preference.
+    """
+    from backend.models.sql_models import Adopter
+    from database.mongodb.models.animal import Animal
+    from ml_model.scripts.recommender import build_adopter_data, score_pet, species_emoji
+
+    try:
+        user_id = int(get_jwt_identity())
+    except (TypeError, ValueError):
+        return jsonify(error='Invalid user identity'), 400
+
+    session = Session()
+    try:
+        adopter = session.query(Adopter).filter(Adopter.user_id == user_id).first()
+        if not adopter:
+            return jsonify(error='Adopter profile not found'), 404
+        adopter_data = build_adopter_data(adopter)
+
+        query = Animal.objects(is_adopted=False)
+        species = (request.args.get('species') or '').strip().lower()
+        if species:
+            query = query(species=species)
+
+        center_names = {c.center_id: c.center_name for c in session.query(AdoptionCenter).all()}
+
+        results = []
+        for animal in query:
+            item = animal.to_dict()
+            item['center_name'] = center_names.get(animal.center_id, 'Unknown Center')
+            item['emoji'] = species_emoji(animal.species)
+            item['match'] = score_pet(adopter_data, animal)
+            results.append(item)
+
+        results.sort(key=lambda a: a['match']['score'], reverse=True)
+        missing = [k for k in ('lifestyle', 'home_environment', 'family_composition', 'pet_experience')
+                   if not adopter_data.get(k)]
+        return jsonify(total=len(results), profile_incomplete=missing, animals=results), 200
+    except Exception as e:
+        return jsonify(error=str(e)), 500
+    finally:
+        session.close()
 
 
 @pet_bp.route('/<animal_id>', methods=['GET'])
@@ -210,7 +267,7 @@ def edit_pet(animal_id):
     Update editable animal fields (center/admin only).
     """
     data = request.json or {}
-    editable = ['name', 'breed', 'age', 'gender', 'description', 'is_adopted']
+    editable = ['name', 'species', 'breed', 'age', 'gender', 'description', 'is_adopted']
     updates = {}
 
     for field in editable:
@@ -223,6 +280,10 @@ def edit_pet(animal_id):
                     return jsonify(error='Age must be a number'), 400
             if field == 'is_adopted' and value is not None:
                 value = bool(value)
+            if field == 'species':
+                value = str(value or '').strip().lower()
+                if not value:
+                    return jsonify(error='Species cannot be empty'), 400
             updates[field] = value
 
     if not updates:

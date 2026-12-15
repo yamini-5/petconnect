@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Center Portal - PetConnect</title>
   <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="../assets/care.css" />
 </head>
 
 <body>
@@ -23,22 +24,23 @@
   </header>
 
   <nav class="dashboard-tabs">
-    <button data-tab="myDogsSection" class="active">My Dogs</button>
+    <button data-tab="myDogsSection" class="active">My Pets</button>
     <button data-tab="requestsSection">Incoming Requests</button>
     <button data-tab="feedbackSection">Post-Adoption Feedback</button>
+    <button data-tab="monitorSection">Wellbeing Monitor</button>
   </nav>
 
   <main class="dashboard-main">
     <section id="myDogsSection" class="tabContent">
       <div class="section-header">
         <div>
-          <h2>My Dogs</h2>
+          <h2>My Pets</h2>
           <p>Manage your current listings and vet history.</p>
         </div>
-        <button id="openAddDogModal" class="primary-btn">Add Dog</button>
+        <button id="openAddDogModal" class="primary-btn">Add Pet</button>
       </div>
       <div id="dogsGrid" class="cards-grid"></div>
-      <p id="noDogs" class="empty-state hidden">No dogs listed yet. Add your first dog to get started.</p>
+      <p id="noDogs" class="empty-state hidden">No pets listed yet. Add your first pet to get started.</p>
     </section>
 
     <section id="requestsSection" class="tabContent hidden">
@@ -56,13 +58,50 @@
       <div class="section-header">
         <div>
           <h2>Post-Adoption Feedback</h2>
-          <p>See how your dogs are doing in their forever homes.</p>
+          <p>See how your pets are doing in their forever homes.</p>
         </div>
       </div>
       <div id="feedbackGrid"></div>
       <p id="noFeedback" class="empty-state hidden">No feedback submitted yet.</p>
     </section>
+    <section id="monitorSection" class="tabContent hidden">
+      <div class="section-header">
+        <div>
+          <h2>Post-Adoption Wellbeing Monitor</h2>
+          <p>Track behaviour and wellbeing changes for every pet you have rehomed. Pets that need attention are listed first.</p>
+        </div>
+        <button id="refreshMonitorBtn" class="ghost-btn">Refresh</button>
+      </div>
+      <div id="monitorSummary" class="wb-summary"></div>
+      <div id="monitorGrid"></div>
+      <p id="noMonitor" class="empty-state hidden">No adopted pets yet. Approved adoptions appear here automatically.</p>
+    </section>
   </main>
+
+  <div id="historyModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content wide">
+      <button class="modal-close" data-close="historyModal" aria-label="Close history">&times;</button>
+      <h3 id="historyTitle">Wellbeing History</h3>
+      <div id="historyBody"></div>
+    </div>
+  </div>
+
+  <div id="carePlanModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content wide">
+      <button class="modal-close no-print" data-close="carePlanModal" aria-label="Close care plan">&times;</button>
+      <h3 id="carePlanTitle">Care Plan</h3>
+      <div class="care-toolbar no-print">
+        <label for="carePlanBudget"><strong>Budget:</strong></label>
+        <select id="carePlanBudget">
+          <option value="economy">Economy</option>
+          <option value="standard" selected>Standard</option>
+          <option value="premium">Premium</option>
+        </select>
+        <button id="printCarePlanBtn" class="ghost-btn" type="button">🖨️ Print / Save as PDF</button>
+      </div>
+      <div id="carePlanBody"></div>
+    </div>
+  </div>
 
   <aside id="profilePanel" class="profile-panel hidden" aria-hidden="true">
     <div class="profile-panel__content">
@@ -97,9 +136,23 @@
   <div id="addDogModal" class="modal hidden">
     <div class="modal-content">
       <button class="modal-close" data-close="addDogModal">&times;</button>
-      <h3>Add Dog</h3>
+      <h3>Add Pet</h3>
       <form id="addDogForm">
         <label>Name <input type="text" name="name" required style="border: 1px solid #ccc;" /></label>
+        <label>Species
+          <select name="species" required style="border: 1px solid #ccc;">
+            <option value="dog">🐶 Dog</option>
+            <option value="cat">🐱 Cat</option>
+            <option value="rabbit">🐰 Rabbit</option>
+            <option value="guinea pig">🐹 Guinea pig</option>
+            <option value="bird">🦜 Bird</option>
+            <option value="horse">🐴 Horse</option>
+            <option value="goat">🐐 Goat</option>
+            <option value="sheep">🐑 Sheep</option>
+            <option value="duck">🦆 Duck</option>
+            <option value="cow">🐄 Cow</option>
+          </select>
+        </label>
         <label>Breed <input type="text" name="breed" style="border: 1px solid #ccc;" /></label>
         <label>Age (months) <input type="number" name="age" min="0" style="border: 1px solid #ccc;" /></label>
         <label>Gender
@@ -113,7 +166,7 @@
           <textarea name="description" rows="3" style="border: 1px solid #ccc;"></textarea>
         </label>
         <div class="modal-actions">
-          <button type="submit" class="primary-btn">Save Dog</button>
+          <button type="submit" class="primary-btn">Save Pet</button>
           <button type="button" class="ghost-btn" data-close="addDogModal">Cancel</button>
         </div>
       </form>
@@ -123,9 +176,23 @@
   <div id="editDogModal" class="modal hidden">
     <div class="modal-content">
       <button class="modal-close" data-close="editDogModal">&times;</button>
-      <h3>Edit Dog</h3>
+      <h3>Edit Pet</h3>
       <form id="editDogForm">
         <label>Name <input type="text" name="name" required /></label>
+        <label>Species
+          <select name="species" required>
+            <option value="dog">🐶 Dog</option>
+            <option value="cat">🐱 Cat</option>
+            <option value="rabbit">🐰 Rabbit</option>
+            <option value="guinea pig">🐹 Guinea pig</option>
+            <option value="bird">🦜 Bird</option>
+            <option value="horse">🐴 Horse</option>
+            <option value="goat">🐐 Goat</option>
+            <option value="sheep">🐑 Sheep</option>
+            <option value="duck">🦆 Duck</option>
+            <option value="cow">🐄 Cow</option>
+          </select>
+        </label>
         <label>Breed <input type="text" name="breed" /></label>
         <label>Age (months) <input type="number" name="age" min="0" /></label>
         <label>Gender
@@ -146,7 +213,7 @@
           </select>
         </label>
         <div class="modal-actions">
-          <button type="submit" class="primary-btn">Update Dog</button>
+          <button type="submit" class="primary-btn">Update Pet</button>
           <button type="button" class="ghost-btn" data-close="editDogModal">Cancel</button>
         </div>
       </form>
@@ -201,6 +268,7 @@
 
   <script type="module">
     import { apiFetch, getProfile, updateProfile } from '../assets/api.js';
+    import { esc, renderCarePlan, renderHistory, scoreBadge, trendLabel, nextDueHtml } from '../assets/care.js';
 
     const token = localStorage.getItem('access_token');
     if (!token) {
@@ -244,8 +312,84 @@
         btn.classList.add('active');
         document.querySelectorAll('.tabContent').forEach(section => section.classList.add('hidden'));
         document.getElementById(btn.dataset.tab).classList.remove('hidden');
+        if (btn.dataset.tab === 'monitorSection') loadMonitoring();
       });
     });
+
+    // ---------- Wellbeing monitor ----------
+    document.getElementById('refreshMonitorBtn').addEventListener('click', () => loadMonitoring());
+    const carePlanBudget = document.getElementById('carePlanBudget');
+    let carePlanAnimalId = null;
+    carePlanBudget.addEventListener('change', () => loadCarePlan());
+    document.getElementById('printCarePlanBtn').addEventListener('click', () => window.print());
+
+    async function loadCarePlan() {
+      const body = document.getElementById('carePlanBody');
+      body.innerHTML = '<p class="muted">Generating plan…</p>';
+      try {
+        const data = await apiFetch(`/api/care/plan/${carePlanAnimalId}?budget=${carePlanBudget.value}`, 'GET', null, token);
+        body.innerHTML = renderCarePlan(data.plan);
+      } catch (error) {
+        body.innerHTML = `<p class="muted">Unable to generate care plan: ${esc(error.message)}</p>`;
+      }
+    }
+
+    async function openHistory(pet) {
+      document.getElementById('historyTitle').textContent = `Wellbeing History: ${pet.emoji} ${pet.animal_name} (adopted by ${pet.adopter_name || 'adopter'})`;
+      const body = document.getElementById('historyBody');
+      body.innerHTML = '<p class="muted">Loading…</p>';
+      toggleModal('historyModal', true);
+      try {
+        body.innerHTML = renderHistory(await apiFetch(`/api/care/checkins/${pet.request_id}`, 'GET', null, token));
+      } catch (error) {
+        body.innerHTML = `<p class="muted">Unable to load history: ${esc(error.message)}</p>`;
+      }
+    }
+
+    async function loadMonitoring() {
+      const grid = document.getElementById('monitorGrid');
+      try {
+        const data = await apiFetch('/api/care/center/monitoring', 'GET', null, token);
+        const s = data.summary;
+        document.getElementById('monitorSummary').innerHTML = `
+          <div class="wb-tile"><div class="n">${s.adopted_pets}</div>Adopted pets</div>
+          <div class="wb-tile"><div class="n" style="color:#b91c1c">${s.with_alerts}</div>With alerts</div>
+          <div class="wb-tile"><div class="n" style="color:#b45309">${s.declining}</div>Declining trend</div>
+          <div class="wb-tile"><div class="n">${s.overdue_checkins}</div>Missed check-ins</div>`;
+        grid.innerHTML = '';
+        document.getElementById('noMonitor').classList.toggle('hidden', data.pets.length > 0);
+        data.pets.forEach(pet => {
+          const m = pet.monitoring;
+          const card = document.createElement('article');
+          card.className = 'request-card';
+          card.innerHTML = `
+            <div class="request-card__header">
+              <div>
+                <h3>${pet.emoji} ${esc(pet.animal_name)}</h3>
+                <p class="muted">Adopter: ${esc(pet.adopter_name || 'Unknown')} · adopted ${pet.approval_date ? new Date(pet.approval_date).toLocaleDateString() : ''}
+                  ${m.schedule.days_since_adoption !== null ? `(${m.schedule.days_since_adoption} days ago)` : ''}</p>
+              </div>
+              <div>${scoreBadge(m)}<span class="wb-trend">${trendLabel(m.trend)}</span></div>
+            </div>
+            <p class="muted">${m.checkin_count} check-in(s)${m.latest_date ? ' · last on ' + new Date(m.latest_date).toLocaleDateString() : ''} · ${nextDueHtml(m.schedule)}</p>
+            ${m.latest_alerts.length ? `<ul class="wb-alerts">${m.latest_alerts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+            <div class="card-actions-row">
+              <button class="primary-btn light btn-history">📈 View history</button>
+              <button class="ghost-btn btn-plan">📋 Care plan</button>
+            </div>`;
+          card.querySelector('.btn-history').addEventListener('click', () => openHistory(pet));
+          card.querySelector('.btn-plan').addEventListener('click', () => {
+            carePlanAnimalId = pet.animal_id;
+            document.getElementById('carePlanTitle').textContent = `Care Plan for ${pet.animal_name}`;
+            toggleModal('carePlanModal', true);
+            loadCarePlan();
+          });
+          grid.appendChild(card);
+        });
+      } catch (error) {
+        grid.innerHTML = `<p class="muted">Unable to load monitoring data: ${esc(error.message)}</p>`;
+      }
+    }
 
     document.getElementById('profileToggle').addEventListener('click', () => toggleProfilePanel(true));
     document.getElementById('closeProfilePanel').addEventListener('click', () => toggleProfilePanel(false));
@@ -293,7 +437,7 @@
       const formData = new FormData(event.target);
       const payload = {
         name: formData.get('name'),
-        species: 'dog',
+        species: formData.get('species') || 'dog',
         center_id: state.centerId,
         breed: formData.get('breed'),
         age: formData.get('age') ? parseInt(formData.get('age'), 10) : null,
@@ -306,7 +450,7 @@
         toggleModal('addDogModal', false);
         await loadDogs();
       } catch (error) {
-        alert('Unable to add dog: ' + error.message);
+        alert('Unable to add pet: ' + error.message);
       }
     });
 
@@ -316,6 +460,7 @@
       const formData = new FormData(event.target);
       const payload = {
         name: formData.get('name'),
+        species: formData.get('species'),
         breed: formData.get('breed'),
         age: formData.get('age') ? parseInt(formData.get('age'), 10) : null,
         gender: formData.get('gender'),
@@ -327,7 +472,7 @@
         toggleModal('editDogModal', false);
         await loadDogs();
       } catch (error) {
-        alert('Unable to update dog: ' + error.message);
+        alert('Unable to update pet: ' + error.message);
       }
     });
 
@@ -385,7 +530,7 @@
         state.dogs = data.animals || [];
         renderDogs();
       } catch (error) {
-        alert('Unable to load dogs: ' + error.message);
+        alert('Unable to load pets: ' + error.message);
       }
     }
 
@@ -425,7 +570,7 @@
       <div class="request-card__header">
         <div>
           <h3>${dog.name}</h3>
-          <p class="muted">${dog.breed || 'Breed unknown'}</p>
+          <p class="muted" style="text-transform:capitalize;">${dog.species || 'pet'} · ${dog.breed || 'Breed unknown'}</p>
         </div>
         <span class="status-pill ${dog.is_adopted ? 'status-approved' : 'status-pending'}">
           ${dog.is_adopted ? 'Adopted' : 'Available'}
@@ -434,7 +579,7 @@
       <p class="muted">Added ${formatDate(dog.created_at)}</p>
       <div class="request-card__actions">
         <button class="primary-btn outline view-dog-details" data-dog="' + dog.id + '">View Details</button>
-        ${dog.is_adopted ? '' : '<button class="ghost-btn edit-dog" data-dog="' + dog.id + '">Edit Dog</button>'}
+        ${dog.is_adopted ? '' : '<button class="ghost-btn edit-dog" data-dog="' + dog.id + '">Edit Pet</button>'}
         ${dog.is_adopted ? '' : '<button class="primary-btn light add-vet" data-dog="' + dog.id + '">Add Veterinary Records</button>'}
       </div>
     `;
@@ -640,6 +785,7 @@
       state.editingDogId = dogId;
       const form = document.getElementById('editDogForm');
       form.name.value = dog.name || '';
+      form.species.value = dog.species || 'dog';
       form.breed.value = dog.breed || '';
       form.age.value = dog.age || '';
       form.gender.value = dog.gender || '';

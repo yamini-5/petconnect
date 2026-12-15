@@ -1,0 +1,19 @@
+# Used by Azure App Service to install packages (root of the project)
+Flask>=2.0
+python-dotenv
+pymongo
+SQLAlchemy
+pymysql
+cryptography
+certifi
+Flask-JWT-Extended
+Flask-Bcrypt
+flask-cors
+mongoengine
+sendgrid
+firebase-admin
+pandas
+numpy
+joblib
+scikit-learn==1.7.1
+gunicorn
